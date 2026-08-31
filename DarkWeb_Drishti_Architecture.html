@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DarkWeb Drishti: Architecture & Security Overview</title>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px;
+      background-color: #f9fafb;
+    }
+    .container {
+      background: #ffffff;
+      padding: 40px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    h1 { color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; text-align: center; font-size: 28px; }
+    h2 { color: #1d4ed8; margin-top: 35px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    h3 { color: #2563eb; margin-top: 25px; }
+    p { font-size: 15px; color: #475569; }
+    ul, ol { color: #475569; font-size: 15px; }
+    li { margin-bottom: 8px; }
+    .alert {
+      background-color: #dbeafe;
+      border-left: 4px solid #3b82f6;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 0 4px 4px 0;
+    }
+    .alert-success {
+      background-color: #dcfce7;
+      border-left: 4px solid #22c55e;
+    }
+    strong { color: #0f172a; }
+    @media print {
+      body { background-color: white; padding: 0; }
+      .container { box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>DarkWeb Drishti (डार्कवेब दृष्टि)</h1>
+    <p style="text-align: center; color: #64748b; margin-top: -10px; margin-bottom: 40px;">Architecture & Security Overview Document</p>
+    
+    <h2>1. Introduction</h2>
+    <p><strong>DarkWeb Drishti</strong> is a full-stack threat intelligence platform designed to address a critical blind spot in modern cybersecurity: the exposure of Indian Personally Identifiable Information (PII) on the dark web in regional Indian languages.</p>
+    <p>Global Security Information and Event Management (SIEM) and Open-Source Intelligence (OSINT) tools primarily focus on English and Latin scripts. DarkWeb Drishti leverages Sarvam AI's advanced language models to detect, translate, and analyze threat data in languages like Hindi, Tamil, Telugu, and Bengali.</p>
+
+    <h2>2. End-to-End Architecture</h2>
+    <p>The application follows a modern decoupled client-server architecture.</p>
+    
+    <h3>Frontend (Client-Side)</h3>
+    <ul>
+      <li><strong>Framework:</strong> React 18, Vite</li>
+      <li><strong>Styling:</strong> Tailwind CSS v4, Lucide React</li>
+      <li><strong>State Management:</strong> React Context API</li>
+      <li><strong>Key Components:</strong> Dashboard (data visualization), Breach Scanner (interactive pipeline), Alert Generator (multilingual notifications).</li>
+    </ul>
+
+    <h3>Backend (Server-Side)</h3>
+    <ul>
+      <li><strong>Environment:</strong> Node.js, Express</li>
+      <li><strong>API Gateway:</strong> Acts as a secure proxy to the Sarvam AI APIs, ensuring your API key is never exposed to the client browser.</li>
+      <li><strong>Chunking Logic:</strong> Handles API rate limits and token limits by breaking large text dumps into manageable chunks.</li>
+    </ul>
+
+    <h2>3. Behind the Scenes: The Sarvam AI Pipeline</h2>
+    <p>The core of DarkWeb Drishti is a sequential 3-step AI pipeline powered by Sarvam AI APIs:</p>
+    <ol>
+      <li><strong>Language Identification (<code>/text-lid</code>):</strong> Identifies the exact regional language (e.g., hi-IN) and script (e.g., Devanagari) from raw text dumps.</li>
+      <li><strong>Translation (<code>/translate</code>):</strong> Translates regional text into English to normalize the data for analysis.</li>
+      <li><strong>PII Extraction & Threat Analysis (<code>/chat/completions</code>):</strong> Feeds both original and translated text to the <code>sarvam-m</code> LLM. A strict system prompt instructs the model to extract Indian-specific PII (Aadhaar, PAN, UPI), classify severity, and output the result strictly in JSON.</li>
+    </ol>
+
+    <h2>4. Security and Safety Analysis</h2>
+
+    <div class="alert alert-success">
+      <h3>Is it safe for me to run this?</h3>
+      <p><strong>Yes, it is 100% safe.</strong> The application you are running locally is entirely isolated and secure.</p>
+      <ul>
+        <li><strong>No Direct Dark Web Connection:</strong> The application does <strong>not</strong> connect to the Tor network, I2P, or any live dark web forums.</li>
+        <li><strong>Simulated Environment:</strong> The "threats" and "breaches" you see in the interface are powered by hardcoded, fictional sample data located in the source code.</li>
+        <li><strong>No Real PII:</strong> The Aadhaar numbers, PAN cards, and bank details in the sample data are entirely fabricated for demonstration purposes.</li>
+      </ul>
+    </div>
+
+    <div class="alert">
+      <h3>Which Dark Web sources is it checking?</h3>
+      <p>In this current demonstration build, <strong>it is not checking any live sources.</strong> It operates on the principle of "Bring Your Own Data" (BYOD) via the text input area, or by using the pre-loaded simulated samples.</p>
+      <p>In a real-world, enterprise deployment of this architecture, the platform would ingest data streams from:</p>
+      <ul>
+        <li><strong>Commercial Threat Intel Feeds</strong> (e.g., Recorded Future, Flashpoint).</li>
+        <li><strong>Specialized Scrapers:</strong> Headless scripts running on isolated, secure proxy servers that monitor specific forums.</li>
+        <li><strong>Telegram APIs:</strong> Monitoring public or leaked channels where hackers dump initial datasets.</li>
+        <li><strong>Paste Sites:</strong> Scraping platforms where raw text dumps are temporarily hosted.</li>
+      </ul>
+      <p>Because your local instance only communicates with the Sarvam AI API for language processing, your IP address and local machine are completely safe from any malicious exposure.</p>
+    </div>
+
+    <h2>5. Conclusion</h2>
+    <p>DarkWeb Drishti demonstrates how Generative AI and specialized language models can be orchestrated to solve complex, region-specific cybersecurity challenges, all within a highly responsive, secure, and modern web application stack.</p>
+  </div>
+</body>
+</html>
